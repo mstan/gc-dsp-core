@@ -41,3 +41,19 @@ original DSP ROM and coefficient data.
 Consumers must qualify the actual task protocol, interrupts and PCM against
 their separate LLE build; ROM-mail and memory-bank unit checks alone do not
 establish title compatibility.
+
+## Used by
+
+Public repositories that pin this core as a submodule today:
+
+- [gc-wii-core](https://github.com/mstan/gc-wii-core) — shared GameCube/Wii machine services core
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
