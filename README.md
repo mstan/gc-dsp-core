@@ -26,6 +26,11 @@ and `GC_DSP_DONOR_HOST_DIR`; AOT requires a local generated catalog. The explici
 execution. These sources retain their imported licenses. Engine extraction does
 not itself establish Wii DMA, audio or native execution compatibility.
 
+Player AOT builds keep the interpreter linked. A catalog miss executes there,
+increments the interpreter/miss counters and appears in the exit summary.
+`GC_DSP_QA_STOP_ON_MISS=ON` explicitly selects the coverage QA product; only that
+product stops on a miss. HLE remains the engine's normal provider selection.
+
 The HLE adapter accepts the engine configuration's console and MEM2 bank. Its
 build-derived donor bridge preserves the existing GameCube creator and passes
 explicit Wii selection to DSPHLE. Host spans are bounded to the selected physical
