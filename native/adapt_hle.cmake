@@ -13,6 +13,14 @@ function(gcnllr_adapt_dsp_rom target)
   set(_adapted_sources)
   foreach(_source IN LISTS _sources)
     if(_source MATCHES "/Core/HW/DSPHLE/UCodes/ROM\\.cpp$")
+      # Diagnostic __FILE__ strings must not expose the developer checkout.
+      if(CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|AppleClang)$" AND
+         NOT CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+        string(REGEX REPLACE "/Source/Core/Core/HW/DSPHLE/UCodes/ROM\\.cpp$" "" _donor_root "${_source}")
+        target_compile_options("${target}" PRIVATE
+          "-ffile-prefix-map=${_donor_root}=recompcore"
+          "-ffile-prefix-map=${CMAKE_BINARY_DIR}=build")
+      endif()
       math(EXPR _count "${_count}+1")
       file(READ "${_source}" _rom)
       set(_anchor "u32 Message = 0xFEEE0000 | (mail & 0xFFFF);")
