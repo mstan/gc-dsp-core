@@ -107,6 +107,7 @@ extern "C" uint16_t gcn_dsp_engine_peek_mail_high(const GcnDspEngine* engine,boo
     if(!engine || engine!=gcn_dsp_owner || !engine->core)return 0;
     return uint16_t(engine->core->PeekMailbox(cpu ? DSP::Mailbox::CPU:DSP::Mailbox::DSP)>>16);
 }
+extern "C" uint64_t gcn_dsp_engine_unsupported_hle_tasks(void) {return 0;}
 extern "C" GcnDspEngineStats gcn_dsp_engine_stats(const GcnDspEngine* engine) {
     GcnDspEngineStats result{};
     if(!engine || engine!=gcn_dsp_owner || !engine->core) {result.failed=1;return result;}

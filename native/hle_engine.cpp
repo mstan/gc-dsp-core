@@ -4,6 +4,7 @@
 #include "dsp_adapter_c.h"
 #include "host_memory.hpp"
 #include <algorithm>
+#include <atomic>
 #include <limits>
 #include <new>
 #include <cstdio>
@@ -18,6 +19,15 @@ struct GcnDspEngine {
     bool mail_high_written{},failed{};
 };
 static GcnDspEngine* owner;
+static std::atomic<uint64_t> unsupported_hle_tasks{0};
+extern "C" void gcn_dsp_hle_unknown_task(void) {
+    const auto count=unsupported_hle_tasks.fetch_add(1,std::memory_order_relaxed)+1;
+    std::fprintf(stderr,"[native-dsp-hle] unsupported microcode: action=stopped count=%llu original-firmware-handover=not-linked\n",
+                 static_cast<unsigned long long>(count));
+}
+extern "C" uint64_t gcn_dsp_engine_unsupported_hle_tasks(void) {
+    return unsupported_hle_tasks.load(std::memory_order_relaxed);
+}
 // Build-derived donor bridge retains the existing GameCube creator and adds
 // explicit console selection without exposing donor C++ objects across ABI.
 extern "C" BluewakeDspAdapter* bluewake_dsp_adapter_create_hle_console(

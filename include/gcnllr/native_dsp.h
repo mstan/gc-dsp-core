@@ -26,7 +26,7 @@ typedef struct {
 } GcnDspEngineConfig;
 typedef struct {
     uint64_t native_instructions,interpreter_instructions,misses,bindings;
-    uint32_t provider,failed; /* 1 native HLE, 2 strict AOT, 3 development interpreter */
+    uint32_t provider,failed; /* 1 native HLE, 2 AOT with counted fallback, 3 development interpreter */
     uint16_t pc,control;
 } GcnDspEngineStats;
 GcnDspEngine* gcn_dsp_engine_create(const GcnDspEngineConfig*);
@@ -42,6 +42,10 @@ bool gcn_dsp_engine_write_mail(GcnDspEngine*,bool low,uint16_t);
  * low half without popping it, so the common interface never promises it. */
 uint16_t gcn_dsp_engine_peek_mail_high(const GcnDspEngine*,bool cpu);
 GcnDspEngineStats gcn_dsp_engine_stats(const GcnDspEngine*);
+/* Process-lifetime HLE task declines, including initialization failures.
+ * HLE has no linked original-firmware handover. LLE/AOT return zero here and
+ * keep their existing instruction/miss counters. Stats ABI stays unchanged. */
+uint64_t gcn_dsp_engine_unsupported_hle_tasks(void);
 /* Call on the device owner thread after settling pending owner work. The
  * byte buffer returned on success belongs to the caller. MEM1 and ARAM
  * remain caller-owned and have to be saved alongside these bytes. */
