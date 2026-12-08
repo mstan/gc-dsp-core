@@ -36,6 +36,11 @@ build-derived donor bridge preserves the existing GameCube creator and passes
 explicit Wii selection to DSPHLE. Host spans are bounded to the selected physical
 memory bank and use the consumer's observation/write callbacks. Unrecognized
 microcode is rejected instead of selecting a generic audio implementation.
+Unknown HLE microcodes increment the process-lifetime
+`gcn_dsp_engine_unsupported_hle_tasks()` counter and stop with a named message.
+There is no original-firmware handover linked into this HLE provider. The
+separate LLE/AOT build keeps its instruction coverage counters and returns zero
+for this HLE-only query; the existing stats structure and ABI are unchanged.
 Wii accelerator samples use MEM1/MEM2 rather than GameCube ARAM; explicit reads
 do not publish writes. Supplied coefficient-ROM bytes feed the donor's polyphase
 resampler directly, avoiding a silent change to linear interpolation.
