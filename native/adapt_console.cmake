@@ -77,8 +77,11 @@ int HleBackend::run_cycles(int cycles)
           "void HleBackend::write_control(std::uint16_t value)\n{\n  g_host.update_requested = true;")
         _gcn_dsp_replace(_text "HLE mail schedules update" "  m_impl->hle.DSP_WriteMailBoxHigh(true, static_cast<u16>(value >> 16));"
           "  g_host.update_requested = true;\n  m_impl->hle.DSP_WriteMailBoxHigh(true, static_cast<u16>(value >> 16));")
-        _gcn_dsp_replace(_text "HLE restore schedules update" "  return read.IsReadMode() && read_ptr == data + size;"
-          "  g_host.update_requested = true;\n  return read.IsReadMode() && read_ptr == data + size;")
+        # Restoring a checkpoint restores the pending-work latch too. A new
+        # update after load would change the next hardware deadline and the
+        # guest's IRQ order. Donors with a native update_pending own this.
+        _gcn_dsp_replace(_text "HLE pending work checkpoint" "  p.Do(g_host.interrupt_pending);"
+          "  p.Do(g_host.update_requested);\n  p.Do(g_host.interrupt_pending);")
       endif()
       set(_text "#include <cstdint>\nbool gcnllr_dsp_hle_wii = false;\nconst std::uint8_t* gcnllr_dsp_hle_drom = nullptr;\nstd::uint32_t gcnllr_dsp_hle_drom_size = 0;\n${_text}")
     elseif(_name STREQUAL "dsp_adapter.cpp")
